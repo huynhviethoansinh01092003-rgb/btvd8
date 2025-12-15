@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Box Model Fixed</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            background-color: #fff;
+        }
+
+        /* --- VÙNG CHỨA TỔNG (CANVAS) --- */
+        .wrapper {
+            position: relative;
+            top: 250px;  
+            left: 250px; 
+            width: 500px; /* Tổng chiều rộng bao gồm viền */
+            height: 300px;
+        }
+
+        /* --- 1. HỘP MÀU XANH (CHỨA CẢ NỘI DUNG VÀ MŨI TÊN TRONG) --- */
+        .box-blue {
+            /* Kích thước Content */
+            width: 250px;
+            height: 150px;
+            
+            background-color: blue;
+            border: 15px solid orange;
+
+            /* Padding để đẩy tổng kích thước lên 500x300 */
+            /* Top/Bottom: (300 - 150 - 30)/2 = 60px */
+            /* Left/Right: (500 - 250 - 30)/2 = 110px */
+            padding: 60px 110px;
+
+            box-sizing: content-box; 
+            position: relative; /* Để các mũi tên con định vị theo nó */
+        }
+
+        /* --- CÁC MŨI TÊN TRẮNG (NẰM TRONG BOX BLUE) --- */
+        /* Mũi tên dọc (Height 150px) */
+        .arrow-inner-h {
+            position: absolute;
+            top: 60px;      /* Bằng đúng padding-top */
+            right: 110px;   /* Bằng đúng padding-right */
+            width: 1px;
+            height: 150px;  /* Bằng height content */
+            background-color: white;
+        }
+        /* Đầu mũi tên trên dưới */
+        .arrow-inner-h::before { content:''; position: absolute; top: -5px; left: -3.5px; border: 4px solid transparent; border-bottom-color: white; }
+        .arrow-inner-h::after  { content:''; position: absolute; bottom: -5px; left: -3.5px; border: 4px solid transparent; border-top-color: white; }
+
+        /* Mũi tên ngang (Width 250px) */
+        .arrow-inner-w {
+            position: absolute;
+            bottom: 60px;   /* Bằng đúng padding-bottom */
+            left: 110px;    /* Bằng đúng padding-left */
+            width: 250px;   /* Bằng width content */
+            height: 1px;
+            background-color: white;
+        }
+        /* Đầu mũi tên trái phải */
+        .arrow-inner-w::before { content:''; position: absolute; left: -5px; top: -3.5px; border: 4px solid transparent; border-right-color: white; }
+        .arrow-inner-w::after  { content:''; position: absolute; right: -5px; top: -3.5px; border: 4px solid transparent; border-left-color: white; }
+
+        /* Chữ trắng bên trong */
+        .text-inner { position: absolute; color: white; font-size: 20px; z-index: 2; }
+        
+        /* --- 2. HÌNH TRÒN ĐỎ --- */
+        .circle-red {
+            width: 90px;
+            height: 90px;
+            background-color: red;
+            border: 25px solid yellow;
+            border-radius: 50%;
+            
+            position: absolute;
+            bottom: -50px; /* Đẩy xuống so với wrapper */
+            right: 80px;   /* Cách phải so với wrapper */
+            z-index: 10;
+        }
+
+        /* --- 3. MŨI TÊN XANH DƯƠNG (BÊN NGOÀI) --- */
+        .arrow-outer { position: absolute; background-color: blue; }
+        
+        /* Top 200px */
+        .a-top { top: -200px; left: 50%; width: 2px; height: 200px; margin-left: -1px; }
+        .a-top::before { content:''; position:absolute; top:-10px; left:-4px; border:5px solid transparent; border-bottom-color:blue; }
+        .a-top::after { content:''; position:absolute; bottom:-10px; left:-4px; border:5px solid transparent; border-top-color:blue; }
+
+        /* Left 200px */
+        .a-left { left: -200px; top: 50%; width: 200px; height: 2px; margin-top: -1px; }
+        .a-left::before { content:''; position:absolute; left:-10px; top:-4px; border:5px solid transparent; border-right-color:blue; }
+        .a-left::after { content:''; position:absolute; right:-10px; top:-4px; border:5px solid transparent; border-left-color:blue; }
+
+        /* Bottom 500px */
+        .a-bottom { bottom: -25px; left: 0; width: 100%; height: 2px; }
+        .a-bottom::before { content:''; position:absolute; left:-10px; top:-4px; border:5px solid transparent; border-right-color:blue; }
+        .a-bottom::after { content:''; position:absolute; right:-10px; top:-4px; border:5px solid transparent; border-left-color:blue; }
+
+        /* --- CHỮ CHÚ THÍCH BÊN NGOÀI --- */
+        .text-blue { position: absolute; color: blue; font-size: 20px; }
+        
+        /* --- CHÚ THÍCH BORDER --- */
+        .note-container { position: absolute; right: -250px; width: 200px; }
+        .note-text { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        
+        .line-pointer { height: 2px; position: absolute; transform-origin: left center; }
+        .line-pointer::after { content:''; position:absolute; left:-5px; top:-4px; border:5px solid transparent; border-right-color: inherit; }
+
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- Mũi tên xanh bên ngoài -->
+        <div class="arrow-outer a-top"></div>
+        <div class="text-blue" style="top: -120px; left: 50%; transform: translateX(10px);">200px</div>
+
+        <div class="arrow-outer a-left"></div>
+        <div class="text-blue" style="left: -120px; top: 50%; transform: translateY(-30px);">200px</div>
+
+        <div class="arrow-outer a-bottom"></div>
+        <div class="text-blue" style="bottom: -55px; left: 50%; transform: translateX(-50%);">500px</div>
+
+        <!-- HỘP XANH -->
+        <div class="box-blue">
+            <!-- Các thành phần bên trong hộp xanh -->
+            <div class="arrow-inner-h"></div>
+            <div class="arrow-inner-w"></div>
+            
+            <div class="text-inner" style="top: 130px; left: 20px;">300px</div> <!-- Chữ 300px -->
+            <div class="text-inner" style="bottom: 30px; left: 180px;">250px</div> <!-- Chữ 250px -->
+            <div class="text-inner" style="top: 70px; right: 40px;">150px</div> <!-- Chữ 150px -->
+        </div>
+
+        <!-- HÌNH TRÒN ĐỎ -->
+        <div class="circle-red"></div>
+
+        <!-- CHÚ THÍCH BORDER CAM -->
+        <div class="text-blue" style="top: 30px; right: -250px; color: #ff6600; font-weight: bold;">border 15px</div>
+        <div class="line-pointer" style="width: 130px; background: orange; border-right-color: orange; top: 50px; right: -135px; transform: rotate(-15deg);"></div>
+
+        <!-- CHÚ THÍCH BORDER VÀNG -->
+        <div class="text-blue" style="bottom: 30px; right: -230px; color: #dacb02; font-weight: bold; text-shadow: 0 0 1px black;">border 25px</div>
+        <div class="line-pointer" style="width: 80px; background: yellow; border-right-color: yellow; bottom: 40px; right: -70px; transform: rotate(25deg); z-index: 15;"></div>
+
+    </div>
+
+</body>
+</html>
